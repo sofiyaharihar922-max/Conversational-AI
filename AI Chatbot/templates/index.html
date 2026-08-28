@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini AI — Intelligent AI Assistant</title>
+  <meta name="description" content="A modern dark AI assistant powered by Google's Gemini 2.5 Flash model. Ask anything, explore ideas, generate code, and chat with contextual memory.">
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Highlight.js for Code Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <!-- Ambient Floating Purple & Pink Gradient Orbs -->
+  <div class="bg-orb bg-orb--purple" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--pink" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--blue" aria-hidden="true"></div>
+
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Main App Layout Container -->
+  <div class="app-layout">
+    
+    <!-- ====================================================================
+         LEFT SIDEBAR: Navigation, History & Settings
+         ==================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <!-- App Brand Header -->
+      <div class="sidebar-brand-header">
+        <div class="brand-logo-wrap">
+          <div class="brand-ai-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="url(#brand-grad)"/>
+              <defs>
+                <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-block">
+            <h1 class="brand-title">Gemini AI</h1>
+            <span class="brand-subtitle">Assistant Studio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <!-- AI Chat Tab -->
+        <button class="nav-item active" id="navChatTab" title="Active AI Chat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>AI Chat</span>
+        </button>
+
+        <!-- New Chat Button -->
+        <button class="new-chat-btn" id="newChatBtn" title="Start a New Conversation (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Chat</span>
+          <kbd class="shortcut-pill">⌘K</kbd>
+        </button>
+
+        <!-- AI History Accordion / Section -->
+        <div class="history-section">
+          <div class="history-header">
+            <div class="history-title-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>AI History</span>
+            </div>
+            <span class="history-count" id="chatsCountBadge">0</span>
+          </div>
+
+          <!-- History Search Box -->
+          <div class="history-search-wrap">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="historySearchInput" placeholder="Search chats…" autocomplete="off">
+          </div>
+
+          <!-- Scrollable Recent Chats List -->
+          <div class="recent-chats-list" id="recentChatsList">
+            <div class="empty-history-notice">
+              <p>No chat history yet</p>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-btn" id="settingsBtn" title="Settings & Model Configuration">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+        <button class="sidebar-footer-btn" id="helpBtn" title="Help & Documentation">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Help</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN WORKSPACE: Header, Welcome Section, Messages & Input
+         ==================================================================== -->
+    <main class="main-chat-container">
+      
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="topbar-icon-btn mobile-menu-btn" id="menuToggleBtn" aria-label="Toggle Navigation Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          
+          <div class="model-badge-pill" id="modelPill" title="Current Active Gemini Model">
+            <span class="status-indicator-dot online" id="apiKeyStatusBadge"></span>
+            <span class="model-name-text" id="modelBadgeText">gemini-3.5-flash</span>
+          </div>
+
+          <div class="conversation-title-wrap">
+            <span class="conversation-title" id="sessionDisplayTitle">New Conversation</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="topbar-action-btn" id="clearChatBtn" title="Start New Conversation">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>New Chat</span>
+          </button>
+
+          <button class="topbar-action-btn" id="exportChatBtn" title="Export Conversation to Markdown">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Viewport Stream -->
+      <div class="chat-viewport" id="chatViewport">
+        
+        <!-- ================================================================
+             CENTERED WELCOME SECTION (Auto-dismisses on first prompt)
+             ================================================================ -->
+        <section class="welcome-section" id="welcomeHeroCard">
+          <div class="welcome-ai-logo">
+            <div class="logo-inner-circle">
+              <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#hero-ai-grad)"/>
+                <defs>
+                  <linearGradient id="hero-ai-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#a855f7"/>
+                    <stop offset="50%" stop-color="#ec4899"/>
+                    <stop offset="100%" stop-color="#6366f1"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="logo-glow-ring"></div>
+          </div>
+
+          <h2 class="welcome-heading">What would you like to explore today?</h2>
+          <p class="welcome-subtitle">A modern AI assistant powered by Google Gemini. Ask anything, write and debug code, or explore creative concepts.</p>
+
+          <!-- Four Suggestion Cards Grid (2x2) -->
+          <div class="suggestion-cards-grid" id="suggestionsContainer">
+            <!-- Card 1: Code Generation -->
+            <button class="suggestion-card" data-prompt="Generate a Python FastAPI REST endpoint with JWT authentication, request validation using Pydantic, and clean docstrings.">
+              <div class="card-icon-wrap icon-code">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <div class="card-content-block">
+                <h3 class="card-title">Generate API Endpoint</h3>
+                <p class="card-desc">FastAPI auth routes with Pydantic schemas</p>
+              </div>
+            </button>
+
+            <!-- Card 2: Quantum Computing / Science -->
+            <button class="suggestion-card" data-prompt="Explain quantum superposition and entanglement in intuitive, simple terms with real-world analogies.">
+              <div class="card-icon-wrap icon-science">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                  <path d="M2 12h20"></path>
+                </svg>
+              </div>
+              <div class="card-content-block">
+                <h3 class="card-title">Quantum Computing</h3>
+                <p class="card-desc">Superposition & exponential logic explained</p>
+              </div>
+            </button>
+
+            <!-- Card 3: Web Performance Optimization -->
+            <button class="suggestion-card" data-prompt="Provide 5 practical web performance optimization techniques for modern single-page applications with code snippets.">
+              <div class="card-icon-wrap icon-perf">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <div class="card-content-block">
+                <h3 class="card-title">Performance Optimization</h3>
+                <p class="card-desc">Boost Core Web Vitals & code splitting</p>
+              </div>
+            </button>
+
+            <!-- Card 4: Executive Email / Creative Writing -->
+            <button class="suggestion-card" data-prompt="Draft a professional project status email for executive stakeholders covering milestones, blockers resolved, and upcoming deliverables.">
+              <div class="card-icon-wrap icon-draft">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div class="card-content-block">
+                <h3 class="card-title">Draft Project Email</h3>
+                <p class="card-desc">Polished milestone update for stakeholders</p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Message Rows List -->
+        <div class="chat-messages" id="chatBox">
+          <!-- Messages dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- ================================================================
+           BOTTOM ROUNDED CHAT INPUT
+           ================================================================ -->
+      <footer class="chat-input-section">
+        <div class="chat-input-inner">
+          <!-- Attachment Chip Preview -->
+          <div class="attachment-preview-chip" id="attachmentChip" style="display: none;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span class="attachment-filename" id="attachmentFilename">file.txt</span>
+            <button type="button" class="attachment-remove-btn" id="attachmentRemoveBtn" title="Remove attachment">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Input Bar Form -->
+          <form class="rounded-input-form" id="chatForm" autocomplete="off">
+            <input type="file" id="fileAttachmentInput" style="display: none;" accept=".txt,.py,.js,.html,.css,.json,.md,.csv,.ts,.jsx,.tsx">
+
+            <!-- Attachment Button -->
+            <button type="button" class="input-action-btn" id="attachFileBtn" title="Attach file or code (.txt, .py, .js, .json, .md)">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+            </button>
+
+            <!-- Voice Microphone Button -->
+            <button type="button" class="input-action-btn" id="voiceMicBtn" title="Voice Input (Speech-to-Text)">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+
+            <!-- Text Input Area -->
+            <div class="input-text-wrap">
+              <textarea
+                id="userInput"
+                class="rounded-chat-textarea"
+                placeholder="Message Gemini AI…"
+                rows="1"
+                required
+                autocomplete="off"
+                aria-label="Message Gemini AI"
+              ></textarea>
+            </div>
+
+            <!-- Purple/Pink Gradient Send Button -->
+            <button type="submit" id="sendBtn" class="gradient-send-btn" aria-label="Send message">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+
+          <div class="input-hint-row">
+            <span>Gemini AI may produce inaccurate info. Verify important code and facts.</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       MODALS: Settings Modal & Help Modal
+       ==================================================================== -->
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Settings & Configuration</h2>
+        <button class="modal-close-btn" id="closeSettingsBtn" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <div class="form-group">
+          <label for="settingModel">Primary Gemini Model</label>
+          <select id="settingModel" class="form-control">
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash (Primary — Fastest &amp; Smartest)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended Fallback)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Next-Gen Multimodal)</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash (Lightweight &amp; Efficient)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Complex Reasoning)</option>
+            <option value="gemini-1.5-pro">Gemini 1.5 Pro (Massive Context Window)</option>
+          </select>
+          <small class="form-hint">Automatic fallback cascades if the chosen model hits rate limits.</small>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="settingTemp">Creativity (Temperature)</label>
+            <span class="range-val" id="tempValueDisplay">0.7</span>
+          </div>
+          <input type="range" id="settingTemp" class="form-range" min="0.0" max="1.5" step="0.1" value="0.7">
+          <div class="range-labels">
+            <span>Precise (0.0)</span>
+            <span>Balanced (0.7)</span>
+            <span>Creative (1.5)</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="settingMaxTokens">Max Response Tokens</label>
+          <input type="number" id="settingMaxTokens" class="form-control" min="256" max="8192" step="256" value="2048">
+        </div>
+
+        <div class="form-group">
+          <label for="settingSystemPrompt">Custom System Prompt (Optional)</label>
+          <textarea id="settingSystemPrompt" class="form-control" rows="2" placeholder="e.g. Always respond in concise markdown with Python type hints..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="settingApiKey">Custom Gemini API Key (Optional)</label>
+          <input type="password" id="settingApiKey" class="form-control" placeholder="AIzaSy... (leave blank to use server .env key)">
+          <small class="form-hint">Stored safely in browser localStorage for this session.</small>
+        </div>
+
+        <div class="modal-footer">
+          <div class="footer-left">
+            <button type="button" class="btn-text danger" id="clearAllDataBtn">Clear All Data</button>
+            <button type="button" class="btn-text" id="resetSettingsBtn">Reset Defaults</button>
+          </div>
+          <div class="footer-right">
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Help & Shortcuts Modal -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="helpModalTitle">Help & Documentation</h2>
+        <button class="modal-close-btn" id="closeHelpBtn" aria-label="Close Help">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="help-section">
+          <h3>⌨️ Keyboard Shortcuts</h3>
+          <ul class="shortcut-list">
+            <li><span>Send message:</span> <kbd>Enter</kbd></li>
+            <li><span>New line:</span> <kbd>Shift</kbd> + <kbd>Enter</kbd></li>
+            <li><span>Start new chat:</span> <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></li>
+            <li><span>Close dialog:</span> <kbd>Esc</kbd></li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3>🎤 Voice & Attachments</h3>
+          <p>Click the <strong>Microphone</strong> button to speak your prompts hands-free. Click the <strong>Paperclip</strong> icon to attach code files (.py, .js, .json, .md) directly into your conversation.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>🧠 Features & Intelligence</h3>
+          <p>Powered by <strong>Google Gemini 3.5 Flash</strong> with automated NLP intent classification, multi-turn memory formatting, and multi-model fallback cascades.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- External Libraries: Markdown & Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Modular Client Scripts -->
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/storage.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
